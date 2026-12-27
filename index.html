@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant-TW">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -16,6 +16,7 @@ body {
 	background-color: black;
 	overflow: hidden;
 	touch-action: none;
+	font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif;
 }
 
 #canvas {
@@ -26,88 +27,144 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
+/* 載入畫面：全黑＋進度條 */
 #status {
-	background-color: #242424;
+	position: absolute;
+	inset: 0;
+	background-color: black;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
 	visibility: hidden;
+	z-index: 2;
 }
 
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-progress, #status-notice {
+#status-bar {
 	display: none;
+	width: min(60vw, 640px);
+	height: 14px;
+	border-radius: 7px;
+	background: #2a2a2a;
+	overflow: hidden;
 }
 
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+#status-fill {
+	width: 0%;
+	height: 100%;
+	border-radius: 7px;
+	background: linear-gradient(90deg, #ffd23f, #ff9f43);
+	transition: width 0.2s;
+}
+
+#status-tip {
+	display: none;
+	margin-top: 18px;
+	color: #9a9a9a;
+	font-size: 15px;
+	letter-spacing: 0.05em;
 }
 
 #status-notice {
+	display: none;
 	background-color: #5b3943;
 	border-radius: 0.5rem;
 	border: 1px solid #9b3943;
 	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
 	line-height: 1.3;
 	margin: 0 2rem;
-	overflow: hidden;
 	padding: 1rem;
 	text-align: center;
-	z-index: 1;
+}
+
+/* 瀏覽器擋住聲音時的小提示（點畫面任何地方都可以） */
+#sound-hint {
+	position: absolute;
+	left: 50%;
+	bottom: 4%;
+	transform: translateX(-50%);
+	padding: 10px 22px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.55);
+	color: white;
+	font-size: 18px;
+	pointer-events: none;
+	display: none;
+	z-index: 3;
 }
 		</style>
+		<script>
+// 記下遊戲建立的聲音播放器（AudioContext），只要使用者點過畫面就立刻讓它開始播放。
+// 瀏覽器規定：網頁在使用者點過、按過之前不能自動發出聲音；在載入時點一下，載入完就會直接有聲音。
+(function () {
+	const Base = window.AudioContext || window.webkitAudioContext;
+	window.__gameAudio = [];
+	if (!Base) {
+		return;
+	}
+	class TrackedAudioContext extends Base {
+		constructor(...args) {
+			super(...args);
+			window.__gameAudio.push(this);
+			this.addEventListener('statechange', () => window.__updateSoundHint && window.__updateSoundHint());
+		}
+	}
+	window.AudioContext = TrackedAudioContext;
+	window.webkitAudioContext = TrackedAudioContext;
+	window.__resumeAudio = function () {
+		window.__gameAudio.forEach((c) => {
+			if (c.state === 'suspended') {
+				c.resume().catch(() => {});
+			}
+		});
+	};
+	['pointerdown', 'mousedown', 'touchstart', 'touchend', 'keydown', 'click'].forEach((ev) => {
+		document.addEventListener(ev, window.__resumeAudio, { capture: true, passive: true });
+	});
+}());
+		</script>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"><meta name="description" content="跟隨主的小旅程：馬太福音兒童冒險解謎遊戲">
+<meta name="description" content="跟隨主的小旅程：馬太福音兒童冒險解謎遊戲">
 	</head>
 	<body>
 		<canvas id="canvas">
-			Your browser does not support the canvas tag.
+			您的瀏覽器不支援 canvas。
 		</canvas>
 
 		<noscript>
-			Your browser does not support JavaScript.
+			請開啟瀏覽器的 JavaScript 功能。
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" src="index.png" alt="">
-			<progress id="status-progress"></progress>
+			<div id="status-bar"><div id="status-fill"></div></div>
+			<div id="status-tip">載入中…　點一下畫面，載入完就會有聲音</div>
 			<div id="status-notice"></div>
 		</div>
+		<div id="sound-hint">點一下畫面開啟聲音</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20543568,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20739760,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
+	const statusBar = document.getElementById('status-bar');
+	const statusFill = document.getElementById('status-fill');
+	const statusTip = document.getElementById('status-tip');
 	const statusNotice = document.getElementById('status-notice');
+	const soundHint = document.getElementById('sound-hint');
 
 	let initializing = true;
 	let statusMode = '';
+	let started = false;
+
+	window.__updateSoundHint = function () {
+		const blocked = window.__gameAudio.some((c) => c.state === 'suspended');
+		soundHint.style.display = (started && blocked) ? 'block' : 'none';
+	};
 
 	function setStatusMode(mode) {
 		if (statusMode === mode || !initializing) {
@@ -119,7 +176,8 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusBar.style.display = mode === 'progress' ? 'block' : 'none';
+		statusTip.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
@@ -128,8 +186,7 @@ const engine = new Engine(GODOT_CONFIG);
 		while (statusNotice.lastChild) {
 			statusNotice.removeChild(statusNotice.lastChild);
 		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
+		text.split('\n').forEach((line) => {
 			statusNotice.appendChild(document.createTextNode(line));
 			statusNotice.appendChild(document.createElement('br'));
 		});
@@ -142,7 +199,7 @@ const engine = new Engine(GODOT_CONFIG);
 		} else if (typeof err === 'string') {
 			setStatusNotice(err);
 		} else {
-			setStatusNotice('An unknown error occured');
+			setStatusNotice('發生未知的錯誤');
 		}
 		setStatusMode('notice');
 		initializing = false;
@@ -153,43 +210,20 @@ const engine = new Engine(GODOT_CONFIG);
 	});
 
 	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				navigator.serviceWorker.getRegistration().then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			}).then(() => {
-				window.location.reload();
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
+		displayFailureNotice('這個瀏覽器缺少執行遊戲需要的功能：\n' + missing.join('\n') + '\n請改用最新版的 Chrome、Edge 或 Safari。');
 	} else {
 		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+					statusFill.style.width = Math.min(100, (current / total) * 100).toFixed(1) + '%';
 				}
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			started = true;
+			window.__resumeAudio();
+			setTimeout(window.__updateSoundHint, 800);
 		}, displayFailureNotice);
 	}
 }());

@@ -10,7 +10,9 @@
 
 ## 授權
 
-- 遊戲程式、圖片、劇本、音樂、水聲：原創，CC0。
-- 樂器音色取樣：FluidR3_GM（Frank Wen），CC BY 3.0，取自 [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts)。
-- 字型：Noto Sans CJK TC，SIL Open Font License。
-- 遊戲引擎：[Godot Engine](https://godotengine.org)，MIT License。
+- 遊戲程式、圖片、角色、劇本、音效、水聲：原創，CC0。
+- 背景音樂：作曲為原創（CC0）；錄音使用 FluidR3_GM 樂器音色取樣（Frank Wen，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)，取自 [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts)），轉用音樂時請保留出處。
+- 字型：Noto Sans CJK TC（© Adobe），SIL Open Font License 1.1。
+- 遊戲引擎：[Godot Engine](https://godotengine.org)（MIT License），含第三方元件。
+
+完整授權文字見 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)，遊戲標題畫面的「授權資訊」也看得到。
